@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dorothy Day Cooking Schedule</title>
+
+<style>
+:root {
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --accent: #8b5e3c;
+    --accent-light: #d4b08c;
+    --text: #333;
+    --border: #e5d7c8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+header {
+    background: linear-gradient(
+        135deg,
+        #fff8ee,
+        #f2e2c9
+    );
+    padding: 24px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent-light);
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+h1 {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--accent);
+}
+
+.subtitle {
+    margin-top: 8px;
+    color: #666;
+}
+
+.icons {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+main {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+.card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.08);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: var(--accent);
+    color: white;
+    padding: 12px;
+    text-align: left;
+    position: sticky;
+    top: 0;
+}
+
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+tr:nth-child(even) {
+    background: #fcfaf7;
+}
+
+tr:hover {
+    background: #fff2df;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #777;
+    font-size: 1.2rem;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="icons">🍲 🍞 🥣 🍳 ☕</div>
+    <h1>Dorothy Day Cooking Schedule</h1>
+    <div class="subtitle">
+        Kitchen Schedule & Meal Planning
+    </div>
+</header>
+
+<main>
+    <div class="card">
+        <div id="loading" class="loading">
+            Loading schedule...
+        </div>
+
+        <table id="scheduleTable" style="display:none;">
+            <thead></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+
+// CSV export URL for your sheet
+const csvUrl =
+"https://docs.google.com/spreadsheets/d/1CCVdOMZ9vRZGsZVR7nn7-Nptmn5QaTbFhZQHP8kUYK4/export?format=csv";
+
+async function loadSheet() {
+    const response = await fetch(csvUrl);
+    const csv = await response.text();
+
+    const rows = csv
+        .trim()
+        .split("\n")
+        .map(row =>
+            row.split(",").map(cell =>
+                cell.replace(/^"|"$/g, "").trim()
+            )
+        );
+
+    const table = document.getElementById("scheduleTable");
+    const thead = table.querySelector("thead");
+    const tbody = table.querySelector("tbody");
+
+    const headers = rows[0];
+
+    thead.innerHTML = `
+        <tr>
+            ${headers.map(h => `<th>${h}</th>`).join("")}
+        </tr>
+    `;
+
+    tbody.innerHTML = rows
+        .slice(1)
+        .map(row => `
+            <tr>
+                ${row.map(cell => `<td>${cell}</td>`).join("")}
+            </tr>
+        `)
+        .join("");
+
+    document.getElementById("loading").style.display = "none";
+    table.style.display = "table";
+}
+
+loadSheet()
+    .catch(err => {
+        document.getElementById("loading").innerHTML =
+            "Unable to load schedule.";
+        console.error(err);
+    });
+
+</script>
+
+</body>
+</html>
